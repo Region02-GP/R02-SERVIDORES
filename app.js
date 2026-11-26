@@ -428,8 +428,32 @@ document.getElementById('perfilForm').addEventListener('submit', async (e) => {
 // 🔗 REEMPLAZA ESTA URL CON EL ENLACE DIRECTO DE TU PLANTILLA TRASERA:
 const URL_PLANTILLA_REVERSO = "https://i.postimg.cc/j29HgZ06/Whats-App-Image-2026-06-22-at-9-15-36-AM-(2).jpg";
 
+function descargarCanvasPNG(canvas, nombreArchivo) {
+    return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                resolve();
+                return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = nombreArchivo;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+                resolve();
+            }, 150);
+        }, 'image/png', 1.0);
+    });
+}
+
 document.getElementById('btnDescargarPDF').addEventListener('click', () => {
-    mostrarCarga("Dibujando frente y reverso...");
+    mostrarCarga("Generando frente y reverso...");
 
     const curp = document.getElementById('credIdentificacion').innerText;
     const nombre = document.getElementById('credCompleto').innerText;
@@ -489,7 +513,6 @@ document.getElementById('btnDescargarPDF').addEventListener('click', () => {
 
     imgFirma.src = firmaBase64 || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-    // Función auxiliar para crear un lienzo PVC con esquinas redondeadas
     function crearLienzoPVC() {
         const canvas = document.createElement('canvas');
         canvas.width = 1276;
@@ -516,7 +539,6 @@ document.getElementById('btnDescargarPDF').addEventListener('click', () => {
         return { canvas, ctx };
     }
 
-    // Función auxiliar para recortar y centrar la foto sin deformarla
     function dibujarFotoRecortada(ctx, img, targetX, targetY, targetW, targetH, fotoRadius) {
         ctx.save();
         ctx.beginPath();
@@ -550,11 +572,9 @@ document.getElementById('btnDescargarPDF').addEventListener('click', () => {
         ctx.restore();
     }
 
-    function construirGraficosGafete() {
+    async function construirGraficosGafete() {
         try {
-            // ==========================================
-            // 1. RENDERIZADO DE LA CARA FRONTAL
-            // ==========================================
+            // 1. RENDERIZAR FRENTE
             const frente = crearLienzoPVC();
             const ctxF = frente.ctx;
 
@@ -565,7 +585,6 @@ document.getElementById('btnDescargarPDF').addEventListener('click', () => {
                 ctxF.fillRect(0, 0, 1276, 2020);
             }
 
-            // Fotografía frontal
             dibujarFotoRecortada(ctxF, imgFoto, 406, 438, 452, 606, 52);
 
             const margenIzq = 175;
@@ -617,15 +636,7 @@ document.getElementById('btnDescargarPDF').addEventListener('click', () => {
                 ctxF.drawImage(imgFirma, (frente.canvas.width / 2) - (firmaW / 2), 1510, firmaW, firmaH);
             }
 
-            // Descargar Frente
-            const linkFrente = document.createElement('a');
-            linkFrente.download = `CREDENCIAL_FRENTE_${curp}.png`;
-            linkFrente.href = frente.canvas.toDataURL('image/png', 1.0);
-            linkFrente.click();
-
-            // ==========================================
-            // 2. RENDERIZADO DE LA CARA TRASERA
-            // ==========================================
+            // 2. RENDERIZAR REVERSO
             const reverso = crearLienzoPVC();
             const ctxR = reverso.ctx;
 
@@ -636,25 +647,22 @@ document.getElementById('btnDescargarPDF').addEventListener('click', () => {
                 ctxR.fillRect(0, 0, 1276, 2020);
             }
 
-            // Fotografía del brigadista en el recuadro blanco inferior izquierdo
-            // (Coordenadas escaladas a 1276x2020: X=79, Y=1586, Ancho=215, Alto=289, Radio=16)
             dibujarFotoRecortada(ctxR, imgFoto, 79, 1586, 215, 289, 16);
 
-            // Descarga escalonada (500ms) para evitar que navegadores móviles bloqueen el segundo archivo
-            setTimeout(() => {
-                const linkReverso = document.createElement('a');
-                linkReverso.download = `CREDENCIAL_REVERSO_${curp}.png`;
-                linkReverso.href = reverso.canvas.toDataURL('image/png', 1.0);
-                linkReverso.click();
-            }, 500);
+            // 3. DESCARGA ESCALONADA (Frente -> Pausa 500 ms -> Reverso)
+            await descargarCanvasPNG(frente.canvas, `CREDENCIAL_FRENTE_${curp}.png`);
+            await new Promise(resolve => setTimeout(resolve, 500));
+            await descargarCanvasPNG(reverso.canvas, `CREDENCIAL_REVERSO_${curp}.png`);
 
         } catch (errorFatal) {
             console.error("Fallo de renderizado:", errorFatal);
+            alert("⚠️ Ocurrió un error al generar las imágenes de la credencial.");
         } finally {
             ocultarCarga();
         }
     }
 });
+
 
 
 // ========================================================
