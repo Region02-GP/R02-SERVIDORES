@@ -422,51 +422,28 @@ document.getElementById('perfilForm').addEventListener('submit', async (e) => {
 });
 
 // ====================================================================
-// BLOQUE 4: CAPTURA DE VARIABLES, RENDER CANVAS HD Y DESCARGA (CORREGIDO)
+// BLOQUE 4: CAPTURA DE VARIABLES, RENDER CANVAS HD (FRENTE Y REVERSO)
 // ====================================================================
 
+// 🔗 REEMPLAZA ESTA URL CON EL ENLACE DIRECTO DE TU PLANTILLA TRASERA:
+const URL_PLANTILLA_REVERSO = "https://i.postimg.cc/j29HgZ06/Whats-App-Image-2026-06-22-at-9-15-36-AM-(2).jpg";
+
 document.getElementById('btnDescargarPDF').addEventListener('click', () => {
-    mostrarCarga("Dibujando credencial...");
+    mostrarCarga("Dibujando frente y reverso...");
 
     const curp = document.getElementById('credIdentificacion').innerText;
     const nombre = document.getElementById('credCompleto').innerText;
-    const puesto = document.getElementById('credPuesto').innerText;
     const zona = document.getElementById('credZona').innerText;
     const fotoSrc = document.getElementById('credFoto').src;
-    
-    // CORRECCIÓN: Captura el valor del Municipio directo de la interfaz del gafete (credPuesto) 
-    // para evitar buscar inputs desalineados en el DOM tras el registro.
     const municipio = document.getElementById('credPuesto').innerText.trim().toUpperCase() || "NO ESPECIFICADO";
 
-    const canvas = document.createElement('canvas');
-    canvas.width = 1276;   
-    canvas.height = 2020;  
-    const ctx = canvas.getContext('2d');
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-
-    // Esquinar redondeado general (PVC Card style)
-    const cardRadius = 60; 
-    ctx.beginPath();
-    ctx.moveTo(cardRadius, 0);
-    ctx.lineTo(canvas.width - cardRadius, 0);
-    ctx.quadraticCurveTo(canvas.width, 0, canvas.width, cardRadius);
-    ctx.lineTo(canvas.width, canvas.height - cardRadius);
-    ctx.quadraticCurveTo(canvas.width, canvas.height, canvas.width - cardRadius, canvas.height);
-    ctx.lineTo(cardRadius, canvas.height);
-    ctx.quadraticCurveTo(0, canvas.height, 0, canvas.height - cardRadius);
-    ctx.lineTo(0, cardRadius);
-    ctx.quadraticCurveTo(0, 0, cardRadius, 0);
-    ctx.closePath();
-    ctx.clip(); 
-
-    const imgPlantillaFondo = new Image();
+    const imgPlantillaFrente = new Image();
+    const imgPlantillaReverso = new Image();
     const imgFoto = new Image();
     const imgFirma = new Image();
 
     let descargasExitosas = 0;
-    const totalImagenes = 3;
+    const totalImagenes = 4;
 
     function verificarCargas() {
         descargasExitosas++;
@@ -475,155 +452,210 @@ document.getElementById('btnDescargarPDF').addEventListener('click', () => {
         }
     }
 
-    imgPlantillaFondo.onload = verificarCargas;
+    imgPlantillaFrente.onload = verificarCargas;
+    imgPlantillaReverso.onload = verificarCargas;
     imgFoto.onload = verificarCargas;
     imgFirma.onload = verificarCargas;
 
-    imgPlantillaFondo.onerror = function() {
-        console.error("⚠️ Error cargando plantilla base.");
-        ctx.fillStyle = "#611232";
-        ctx.fillRect(0, 0, 1276, 2020);
+    imgPlantillaFrente.onerror = function() {
+        console.error("⚠️ Error cargando plantilla frontal.");
         verificarCargas();
     };
-    imgFoto.onerror = function() { 
-        console.error("⚠️ Error cargando fotografía en Canvas.");
-        verificarCargas(); 
+    imgPlantillaReverso.onerror = function() {
+        console.error("⚠️ Error cargando plantilla trasera.");
+        verificarCargas();
     };
-    imgFirma.onerror = function() { 
-        verificarCargas(); 
+    imgFoto.onerror = function() {
+        console.error("⚠️ Error cargando fotografía en Canvas.");
+        verificarCargas();
+    };
+    imgFirma.onerror = function() {
+        verificarCargas();
     };
 
-    imgPlantillaFondo.crossOrigin = "anonymous";
+    imgPlantillaFrente.crossOrigin = "anonymous";
+    imgPlantillaReverso.crossOrigin = "anonymous";
     imgFoto.crossOrigin = "anonymous";
     imgFirma.crossOrigin = "anonymous";
 
-    // Enlace de imagen procesado por puente CORS seguro
-    imgPlantillaFondo.src = "https://i.postimg.cc/fRd3hj21/image-7a69b85c.jpg";
-    
-    // CORRECCIÓN CLAVE: Si la variable local fotoCompletaBase64 contiene la imagen, 
-    // úsala prioritariamente para saltar el bloqueo de seguridad de internet (CORS).
+    imgPlantillaFrente.src = "https://i.postimg.cc/fRd3hj21/image-7a69b85c.jpg";
+    imgPlantillaReverso.src = URL_PLANTILLA_REVERSO;
+
     if (typeof fotoCompletaBase64 !== 'undefined' && fotoCompletaBase64 && fotoCompletaBase64.startsWith("data:image")) {
         imgFoto.src = fotoCompletaBase64;
     } else {
         imgFoto.src = fotoSrc;
     }
-    
+
     imgFirma.src = firmaBase64 || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+    // Función auxiliar para crear un lienzo PVC con esquinas redondeadas
+    function crearLienzoPVC() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1276;
+        canvas.height = 2020;
+        const ctx = canvas.getContext('2d');
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        const cardRadius = 60;
+        ctx.beginPath();
+        ctx.moveTo(cardRadius, 0);
+        ctx.lineTo(canvas.width - cardRadius, 0);
+        ctx.quadraticCurveTo(canvas.width, 0, canvas.width, cardRadius);
+        ctx.lineTo(canvas.width, canvas.height - cardRadius);
+        ctx.quadraticCurveTo(canvas.width, canvas.height, canvas.width - cardRadius, canvas.height);
+        ctx.lineTo(cardRadius, canvas.height);
+        ctx.quadraticCurveTo(0, canvas.height, 0, canvas.height - cardRadius);
+        ctx.lineTo(0, cardRadius);
+        ctx.quadraticCurveTo(0, 0, cardRadius, 0);
+        ctx.closePath();
+        ctx.clip();
+
+        return { canvas, ctx };
+    }
+
+    // Función auxiliar para recortar y centrar la foto sin deformarla
+    function dibujarFotoRecortada(ctx, img, targetX, targetY, targetW, targetH, fotoRadius) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(targetX + fotoRadius, targetY);
+        ctx.lineTo(targetX + targetW - fotoRadius, targetY);
+        ctx.quadraticCurveTo(targetX + targetW, targetY, targetX + targetW, targetY + fotoRadius);
+        ctx.lineTo(targetX + targetW, targetY + targetH - fotoRadius);
+        ctx.quadraticCurveTo(targetX + targetW, targetY + targetH, targetX + targetW - fotoRadius, targetY + targetH);
+        ctx.lineTo(targetX + fotoRadius, targetY + targetH);
+        ctx.quadraticCurveTo(targetX, targetY + targetH, targetX, targetY + targetH - fotoRadius);
+        ctx.lineTo(targetX, targetY + fotoRadius);
+        ctx.quadraticCurveTo(targetX, targetY, targetX + fotoRadius, targetY);
+        ctx.closePath();
+        ctx.clip();
+
+        const imgW = img.width || 100;
+        const imgH = img.height || 100;
+        let srcX = 0, srcY = 0, srcW = imgW, srcH = imgH;
+        const aspectoImagen = imgW / imgH;
+        const aspectoContenedor = targetW / targetH;
+
+        if (aspectoImagen > aspectoContenedor) {
+            srcW = imgH * aspectoContenedor;
+            srcX = (imgW - srcW) / 2;
+        } else {
+            srcH = imgW / aspectoContenedor;
+            srcY = (imgH - srcH) / 2;
+        }
+
+        ctx.drawImage(img, srcX, srcY, srcW, srcH, targetX, targetY, targetW, targetH);
+        ctx.restore();
+    }
 
     function construirGraficosGafete() {
         try {
-            // 1. Estampar plantilla de fondo completa
-            ctx.drawImage(imgPlantillaFondo, 0, 0, 1276, 2020);
+            // ==========================================
+            // 1. RENDERIZADO DE LA CARA FRONTAL
+            // ==========================================
+            const frente = crearLienzoPVC();
+            const ctxF = frente.ctx;
 
-                    // 2. Encuadre centrado con margen uniforme dentro del marco guinda y esquinas redondeadas
-            const targetX = 406, targetY = 438, targetW = 452, targetH = 606;
-            const fotoRadius = 52;
-
-
- 
-            ctx.save(); 
-            ctx.beginPath();
-            ctx.moveTo(targetX + fotoRadius, targetY);
-            ctx.lineTo(targetX + targetW - fotoRadius, targetY);
-            ctx.quadraticCurveTo(targetX + targetW, targetY, targetX + targetW, targetY + fotoRadius);
-            ctx.lineTo(targetX + targetW, targetY + targetH - fotoRadius);
-            ctx.quadraticCurveTo(targetX + targetW, targetY + targetH, targetX + targetW - fotoRadius, targetY + targetH);
-            ctx.lineTo(targetX + fotoRadius, targetY + targetH);
-            ctx.quadraticCurveTo(targetX, targetY + targetH, targetX, targetY + targetH - fotoRadius);
-            ctx.lineTo(targetX, targetY + fotoRadius);
-            ctx.quadraticCurveTo(targetX, targetY, targetX + fotoRadius, targetY);
-            ctx.closePath();
-            ctx.clip();
-
-            let imgW = imgFoto.width || 100;
-            let imgH = imgFoto.height || 100;
-            let srcX = 0, srcY = 0, srcW = imgW, srcH = imgH;
-            const aspectoImagen = imgW / imgH;
-            const aspectoContenedor = targetW / targetH;
-
-            if (aspectoImagen > aspectoContenedor) {
-                srcW = imgH * aspectoContenedor;
-                srcX = (imgW - srcW) / 2;
+            if (imgPlantillaFrente.complete && imgPlantillaFrente.naturalWidth > 0) {
+                ctxF.drawImage(imgPlantillaFrente, 0, 0, 1276, 2020);
             } else {
-                srcH = imgW / aspectoContenedor;
-                srcY = (imgH - srcH) / 2;
+                ctxF.fillStyle = "#611232";
+                ctxF.fillRect(0, 0, 1276, 2020);
             }
 
-            ctx.drawImage(imgFoto, srcX, srcY, srcW, srcH, targetX, targetY, targetW, targetH);
-            ctx.restore(); 
+            // Fotografía frontal
+            dibujarFotoRecortada(ctxF, imgFoto, 406, 438, 452, 606, 52);
 
-            // 3. Renderizado de Datos Nominativos (Alineados a la nueva plantilla)
             const margenIzq = 175;
             const colDerechaX = 720;
 
-            // --- FILA 1: NOMBRE COMPLETO (Centrado verticalmente dentro de la cinta guinda) ---
-            ctx.textAlign = "left";
-            
-            // Etiqueta en dorado dentro de la parte superior de la cinta guinda
-            ctx.fillStyle = "#ddc9a3";
-            ctx.font = "bold 23px 'Segoe UI', Roboto, Arial, sans-serif";
-            ctx.fillText("NOMBRE COMPLETO", margenIzq, 1148);
-            
-            // Nombre en blanco puro con autoajuste si es muy largo
-            ctx.fillStyle = "#ffffff";
+            ctxF.textAlign = "left";
+            ctxF.fillStyle = "#ddc9a3";
+            ctxF.font = "bold 23px 'Segoe UI', Roboto, Arial, sans-serif";
+            ctxF.fillText("NOMBRE COMPLETO", margenIzq, 1148);
+
+            ctxF.fillStyle = "#ffffff";
             let tamanoNombre = 44;
-            ctx.font = `800 ${tamanoNombre}px 'Segoe UI', Roboto, Arial, sans-serif`;
-            const anchoMaximoNombre = canvas.width - (margenIzq * 2);
-            while (ctx.measureText(nombre).width > anchoMaximoNombre && tamanoNombre > 26) {
+            ctxF.font = `800 ${tamanoNombre}px 'Segoe UI', Roboto, Arial, sans-serif`;
+            const anchoMaximoNombre = frente.canvas.width - (margenIzq * 2);
+            while (ctxF.measureText(nombre).width > anchoMaximoNombre && tamanoNombre > 26) {
                 tamanoNombre -= 2;
-                ctx.font = `800 ${tamanoNombre}px 'Segoe UI', Roboto, Arial, sans-serif`;
+                ctxF.font = `800 ${tamanoNombre}px 'Segoe UI', Roboto, Arial, sans-serif`;
             }
-            ctx.fillText(nombre, margenIzq, 1202);
+            ctxF.fillText(nombre, margenIzq, 1202);
 
-            // --- FILA 2: MUNICIPIO (Columna 1) Y ZONA / REGIÓN (Columna 2) ---
-            ctx.fillStyle = "#611232";
-            ctx.font = "bold 25px 'Segoe UI', Roboto, Arial, sans-serif";
-            ctx.fillText("MUNICIPIO", margenIzq, 1292);
-            ctx.fillText("REGIÓN - ZONA", colDerechaX, 1292);
+            ctxF.fillStyle = "#611232";
+            ctxF.font = "bold 25px 'Segoe UI', Roboto, Arial, sans-serif";
+            ctxF.fillText("MUNICIPIO", margenIzq, 1292);
+            ctxF.fillText("REGIÓN - ZONA", colDerechaX, 1292);
 
-            ctx.fillStyle = "#111827";
-            ctx.font = "800 42px 'Segoe UI', Roboto, Arial, sans-serif";
-            ctx.fillText(municipio, margenIzq, 1344);
-            ctx.fillText(zona, colDerechaX, 1344);
+            ctxF.fillStyle = "#111827";
+            ctxF.font = "800 42px 'Segoe UI', Roboto, Arial, sans-serif";
+            ctxF.fillText(municipio, margenIzq, 1344);
+            ctxF.fillText(zona, colDerechaX, 1344);
 
-            // Línea divisoria sutil entre filas
-            ctx.strokeStyle = "rgba(97, 18, 50, 0.18)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(margenIzq, 1375);
-            ctx.lineTo(canvas.width - margenIzq, 1375);
-            ctx.stroke();
+            ctxF.strokeStyle = "rgba(97, 18, 50, 0.18)";
+            ctxF.lineWidth = 2;
+            ctxF.beginPath();
+            ctxF.moveTo(margenIzq, 1375);
+            ctxF.lineTo(frente.canvas.width - margenIzq, 1375);
+            ctxF.stroke();
 
-            // --- FILA 3: CURP OFICIAL ---
-            ctx.fillStyle = "#611232";
-            ctx.font = "bold 25px 'Segoe UI', Roboto, Arial, sans-serif";
-            ctx.fillText("CURP OFICIAL", margenIzq, 1422);
+            ctxF.fillStyle = "#611232";
+            ctxF.font = "bold 25px 'Segoe UI', Roboto, Arial, sans-serif";
+            ctxF.fillText("CURP OFICIAL", margenIzq, 1422);
 
-            ctx.fillStyle = "#111827";
-            ctx.font = "800 42px 'Segoe UI', Roboto, Arial, sans-serif";
-            ctx.fillText(curp, margenIzq, 1474);
+            ctxF.fillStyle = "#111827";
+            ctxF.font = "800 42px 'Segoe UI', Roboto, Arial, sans-serif";
+            ctxF.fillText(curp, margenIzq, 1474);
 
-            // Estampado de Firma Digital Autorizada (Centrada arriba del escudo de Gobierno de México)
             if (firmaBase64 && firmaBase64.startsWith("data:image")) {
                 const firmaW = 360;
                 const firmaH = 145;
-                ctx.drawImage(imgFirma, (canvas.width / 2) - (firmaW / 2), 1510, firmaW, firmaH);
+                ctxF.drawImage(imgFirma, (frente.canvas.width / 2) - (firmaW / 2), 1510, firmaW, firmaH);
             }
 
+            // Descargar Frente
+            const linkFrente = document.createElement('a');
+            linkFrente.download = `CREDENCIAL_FRENTE_${curp}.png`;
+            linkFrente.href = frente.canvas.toDataURL('image/png', 1.0);
+            linkFrente.click();
 
+            // ==========================================
+            // 2. RENDERIZADO DE LA CARA TRASERA
+            // ==========================================
+            const reverso = crearLienzoPVC();
+            const ctxR = reverso.ctx;
 
-            // Disparador de descarga PNG
-            const link = document.createElement('a');
-            link.download = `CREDENCIAL_${curp}.png`;
-            link.href = canvas.toDataURL('image/png', 1.0);
-            link.click();
-        } catch(errorFatal) {
+            if (imgPlantillaReverso.complete && imgPlantillaReverso.naturalWidth > 0) {
+                ctxR.drawImage(imgPlantillaReverso, 0, 0, 1276, 2020);
+            } else {
+                ctxR.fillStyle = "#f4f1ea";
+                ctxR.fillRect(0, 0, 1276, 2020);
+            }
+
+            // Fotografía del brigadista en el recuadro blanco inferior izquierdo
+            // (Coordenadas escaladas a 1276x2020: X=79, Y=1586, Ancho=215, Alto=289, Radio=16)
+            dibujarFotoRecortada(ctxR, imgFoto, 79, 1586, 215, 289, 16);
+
+            // Descarga escalonada (500ms) para evitar que navegadores móviles bloqueen el segundo archivo
+            setTimeout(() => {
+                const linkReverso = document.createElement('a');
+                linkReverso.download = `CREDENCIAL_REVERSO_${curp}.png`;
+                linkReverso.href = reverso.canvas.toDataURL('image/png', 1.0);
+                linkReverso.click();
+            }, 500);
+
+        } catch (errorFatal) {
             console.error("Fallo de renderizado:", errorFatal);
         } finally {
             ocultarCarga();
         }
     }
 });
+
 
 // ========================================================
 // BLOQUE EXTRA: CONTROLES INTERNOS Y ÁREA DE FIRMA
