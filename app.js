@@ -784,10 +784,10 @@ document.getElementById('btnAceptarFirma').addEventListener('click', () => {
 // BLOQUE EXTRA: MÓDULO DE CONSULTA ESTADÍSTICA REAL (VCXC)
 // ========================================================================
 // BUSCA EL INICIO DE TU MÓDULO ESTADÍSTICO EN app.js Y PEGA TU NUEVA URL:
-const SCRIPT_ESTADISTICAS_PROPIO = "https://script.google.com/macros/s/AKfycbzYDoxCjUMd9FjJyOgJnnFK7ArO5qnaRJ3uBGU9B_fyPXrBw7w0Sd1ece9GJ7QuVelqwg/exec";
+const SCRIPT_ESTADISTICAS_PROPIO = "https://script.google.com/macros/s/AKfycbyhdL9_ad-XxDmpTNFr7lgv-AZUlh0DMy9Fj0uM_WTenrh48a48FY5g70oMUvzIzn30Lg/exec";
 
 // 📊 NUEVA CONSTANTE: URL de la Web App del libro exclusivo de "Estadísticas" (Pestaña Etapa1)
-const SCRIPT_ETAPA1_URL = "https://script.google.com/macros/s/AKfycbzYDoxCjUMd9FjJyOgJnnFK7ArO5qnaRJ3uBGU9B_fyPXrBw7w0Sd1ece9GJ7QuVelqwg/exec";
+const SCRIPT_ETAPA1_URL = "https://script.google.com/macros/s/AKfycbyhdL9_ad-XxDmpTNFr7lgv-AZUlh0DMy9Fj0uM_WTenrh48a48FY5g70oMUvzIzn30Lg/exec";
 
 // BUSCA ESTAS LÍNEAS E INYECTA EL ID DE TU HOJA NUEVA PROPIA:
 const GOOGLE_SHEET_ID_PROPIA = "1jkrUSWSOOawoOHz8L9-3A1AH7V0jdmdABEkSYM-GGqM";
@@ -1135,6 +1135,14 @@ async function cargarEstadisticasGenerales() {
                     dia_derechohabientes: metrica ? Number(metrica.dia_derechohabientes) || 0 : 0,
                     dia_actualizacion: metrica ? Number(metrica.dia_actualizacion) || 0 : 0,
                     dia_total: metrica ? Number(metrica.dia_total) || 0 : 0,
+                    desglose_dias: (metrica && Array.isArray(metrica.desglose_dias)) ? metrica.desglose_dias : [
+                        { est: 0, der: 0, act: 0 },
+                        { est: 0, der: 0, act: 0 },
+                        { est: 0, der: 0, act: 0 },
+                        { est: 0, der: 0, act: 0 },
+                        { est: 0, der: 0, act: 0 },
+                        { est: 0, der: 0, act: 0 }
+                    ],
                     perfilCompleto: bPadron
                 };
             });
@@ -1152,11 +1160,19 @@ async function cargarEstadisticasGenerales() {
                 dia_derechohabientes: Number(b.dia_derechohabientes) || 0,
                 dia_actualizacion: Number(b.dia_actualizacion) || 0,
                 dia_total: Number(b.dia_total) || 0,
+                desglose_dias: Array.isArray(b.desglose_dias) ? b.desglose_dias : [
+                    { est: 0, der: 0, act: 0 },
+                    { est: 0, der: 0, act: 0 },
+                    { est: 0, der: 0, act: 0 },
+                    { est: 0, der: 0, act: 0 },
+                    { est: 0, der: 0, act: 0 },
+                    { est: 0, der: 0, act: 0 }
+                ],
                 perfilCompleto: null
             }));
         }
 
-        // 4. Limpiar buscadores y reiniciar ordenamientos de las tres tablas
+        // 4. Limpiar buscadores y reiniciar ordenamientos de todas las tablas
         const inputBuscadorP6 = document.getElementById('p6_buscador');
         if (inputBuscadorP6) inputBuscadorP6.value = "";
 
@@ -1165,6 +1181,9 @@ async function cargarEstadisticasGenerales() {
 
         const inputBuscadorDia = document.getElementById('p6_buscadorDia');
         if (inputBuscadorDia) inputBuscadorDia.value = "";
+
+        const inputBuscadorDesglose = document.getElementById('p6_buscadorDesglose');
+        if (inputBuscadorDesglose) inputBuscadorDesglose.value = "";
 
         ordenActualP6 = { columna: 'pendientes', direccion: 'desc' };
         ordenSemanalP6 = { columna: 'sem_total', direccion: 'desc' };
@@ -1177,6 +1196,7 @@ async function cargarEstadisticasGenerales() {
         aplicarFiltroYOrdenP6();
         aplicarFiltroYOrdenSemanalP6();
         aplicarFiltroYOrdenDiaP6();
+        aplicarFiltroDesgloseSemanalP6();
 
         ocultarCarga();
         irAPantalla(6);
@@ -1187,6 +1207,7 @@ async function cargarEstadisticasGenerales() {
         alert("⚠️ No se pudieron cargar las estadísticas generales. Verifica la implementación del Apps Script.");
     }
 }
+
 
 
 
@@ -1757,4 +1778,152 @@ document.getElementById('btnP6DescSemanal')?.addEventListener('click', () => {
 
 document.getElementById('btnP6DescDia')?.addEventListener('click', () => {
     exportarTablaP6aCSV(document.getElementById('p6_tbodyDia')?.closest('table'), 'Visitas_Del_Dia');
+});
+// ========================================================================
+// BLOQUE 7 (PANTALLA 6): TABLA DETALLE DIARIO SEMANAL (SOLO ACTIVOS)
+// ========================================================================
+
+function aplicarFiltroDesgloseSemanalP6() {
+    const termino = normalizarCadenaP6(document.getElementById('p6_buscadorDesglose')?.value || "");
+
+    // Filtrar ÚNICAMENTE quienes tienen sem_total > 0 y coinciden con la búsqueda
+    const activos = listaEstadisticasGeneralesGlobal
+        .filter(item => (item.sem_total || 0) > 0 && normalizarCadenaP6(item.nombre).includes(termino))
+        .sort((a, b) => (b.sem_total || 0) - (a.sem_total || 0));
+
+    renderizarTablaDesgloseSemanalP6(activos);
+}
+
+function formatearCeldaDiaDesglose(diaObj) {
+    if (!diaObj) return `<span style="color:#9ca3af;">0</span>`;
+    const est = Number(diaObj.est) || 0;
+    const der = Number(diaObj.der) || 0;
+    const act = Number(diaObj.act) || 0;
+    const sumaDia = est + der + act;
+
+    if (sumaDia === 0) {
+        return `<span style="color:#cbd5e1;">0</span>`;
+    }
+
+    let partes = [];
+    if (est > 0) partes.push(`<span style="color:#611232;">Est:${est}</span>`);
+    if (der > 0) partes.push(`<span style="color:#0369a1;">SS:${der}</span>`);
+    if (act > 0) partes.push(`<span style="color:#b45309;">Act:${act}</span>`);
+
+    return `
+        <div style="font-weight:800; font-size:0.78rem; color:#111827;">${sumaDia}</div>
+        <div style="font-size:0.6rem; line-height:1.15; font-weight:700;">${partes.join('<br>')}</div>
+    `;
+}
+
+function renderizarTablaDesgloseSemanalP6(lista) {
+    const tbody = document.getElementById('p6_tbodyDesglose');
+    const tfoot = document.getElementById('p6_tfootDesglose');
+    const contador = document.getElementById('p6_contadorDesglose');
+    if (!tbody || !tfoot) return;
+
+    tbody.innerHTML = "";
+    tfoot.innerHTML = "";
+    if (contador) contador.innerText = lista.length;
+
+    if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="padding: 1rem; text-align: center; color: var(--color-texto-mutado);">Ningún brigadista ha reportado visitas en esta semana.</td></tr>`;
+        return;
+    }
+
+    // Acumuladores globales por día (Lun=0 ... Sáb=5)
+    const sumasDiarias = [
+        { est: 0, der: 0, act: 0 },
+        { est: 0, der: 0, act: 0 },
+        { est: 0, der: 0, act: 0 },
+        { est: 0, der: 0, act: 0 },
+        { est: 0, der: 0, act: 0 },
+        { est: 0, der: 0, act: 0 }
+    ];
+    let granTotalSemana = 0;
+
+    lista.forEach((item, index) => {
+        const bgFila = index % 2 === 0 ? '#ffffff' : '#f9fafb';
+        const tr = document.createElement('tr');
+        tr.style.cssText = `background-color: ${bgFila}; border-bottom: 1px solid #e5e7eb; cursor: pointer;`;
+
+        const dias = item.desglose_dias || [];
+        let celdasDiasHTML = "";
+
+        for (let d = 0; d < 6; d++) {
+            const infoDia = dias[d] || { est: 0, der: 0, act: 0 };
+            sumasDiarias[d].est += Number(infoDia.est) || 0;
+            sumasDiarias[d].der += Number(infoDia.der) || 0;
+            sumasDiarias[d].act += Number(infoDia.act) || 0;
+
+            celdasDiasHTML += `<td style="padding: 0.4rem 0.25rem; text-align: center; vertical-align: middle; border-left: 1px solid #f1f5f9;">${formatearCeldaDiaDesglose(infoDia)}</td>`;
+        }
+
+        const totalBrig = Number(item.sem_total) || 0;
+        granTotalSemana += totalBrig;
+
+        tr.innerHTML = `
+            <td style="padding: 0.45rem 0.4rem; text-align: left; font-weight: 700; color: var(--color-guinda); text-decoration: underline; position: sticky; left: 0; background-color: ${bgFila}; z-index: 1; border-right: 1px solid #e5e7eb;">
+                ${item.nombre}
+            </td>
+            ${celdasDiasHTML}
+            <td style="padding: 0.45rem 0.35rem; text-align: center; font-family: monospace; font-size: 0.82rem; font-weight: 800; color: #059669; background-color: #ecfdf5; border-left: 1px solid #d1fae5;">
+                <div>${totalBrig}</div>
+                <div style="font-size:0.58rem; color:#4b5563; font-family:sans-serif; font-weight:600;">
+                    E:${item.sem_estadisticas} | S:${item.sem_derechohabientes} | A:${item.sem_actualizacion}
+                </div>
+            </td>
+        `;
+
+        tr.addEventListener('click', () => {
+            pantallaOrigenSuperusuario = 6;
+            const perfil = item.perfilCompleto || listaBrigadistasGlobal.find(
+                b => normalizarCadenaP6(b.nombre) === normalizarCadenaP6(item.nombre)
+            );
+            abrirPerfilDesdeSuperusuario(perfil || {
+                nombre: item.nombre,
+                municipio: "SIN MUNICIPIO",
+                zona: "SIN ZONA",
+                curp: "-",
+                telefono: "",
+                foto_url: "",
+                url_mapa_zona: ""
+            });
+        });
+
+        tbody.appendChild(tr);
+    });
+
+    // Renderizar Fila Inferior de Suma Diaria Global
+    let footerDiasHTML = "";
+    for (let d = 0; d < 6; d++) {
+        const s = sumasDiarias[d];
+        const totalCol = s.est + s.der + s.act;
+        footerDiasHTML += `
+            <td style="padding: 0.45rem 0.25rem; text-align: center; border-left: 1px solid #fbcfe8;">
+                <div style="font-size: 0.8rem; font-weight: 900;">${totalCol}</div>
+                <div style="font-size: 0.56rem; font-weight: 700; color: #831843;">
+                    E:${s.est} S:${s.der} A:${s.act}
+                </div>
+            </td>
+        `;
+    }
+
+    tfoot.innerHTML = `
+        <tr>
+            <td style="padding: 0.5rem 0.4rem; text-align: left; position: sticky; left: 0; background-color: #fdf2f8; z-index: 3; border-right: 1px solid #fbcfe8;">
+                SUMA DIARIA
+            </td>
+            ${footerDiasHTML}
+            <td style="padding: 0.5rem 0.35rem; text-align: center; font-size: 0.88rem; font-weight: 900; background-color: #fce7f3; border-left: 1px solid #fbcfe8;">
+                ${granTotalSemana}
+            </td>
+        </tr>
+    `;
+}
+
+document.getElementById('p6_buscadorDesglose')?.addEventListener('input', aplicarFiltroDesgloseSemanalP6);
+
+document.getElementById('btnP6DescDesglose')?.addEventListener('click', () => {
+    exportarTablaP6aCSV(document.getElementById('p6_tablaDesgloseSemanal'), 'Detalle_Diario_Semanal_Activos');
 });
