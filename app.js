@@ -1733,52 +1733,158 @@ function actualizarIconosOrdenDiaP6() {
     });
 }
 // ========================================================================
-// BLOQUE 6 (PANTALLA 6): DESCARGA DE TABLAS EN FORMATO CSV
+// BLOQUE 6 (PANTALLA 6): DESCARGA DE TABLAS CON FORMATO VISUAL (EXCEL)
 // ========================================================================
 
-function exportarTablaP6aCSV(tablaElemento, nombreArchivoBase) {
+function exportarTablaConFormatoP6(tablaElemento, tituloReporte, nombreArchivoBase) {
     if (!tablaElemento) {
         alert("⚠️ No se encontró la tabla para descargar.");
         return;
     }
 
-    const filasDOM = tablaElemento.querySelectorAll("tr");
-    if (filasDOM.length <= 1) {
+    const filasDOM = tablaElemento.querySelectorAll("tbody tr");
+    if (filasDOM.length === 0 || (filasDOM.length === 1 && filasDOM[0].querySelectorAll("td").length <= 1)) {
         alert("ℹ️ La tabla no contiene registros para exportar.");
         return;
     }
 
-    const matrizDatos = [];
-    filasDOM.forEach(tr => {
-        const celdas = tr.querySelectorAll("th, td");
-        const filaTexto = Array.from(celdas).map(celda =>
-            celda.innerText.replace(/[↕▲▼]/g, "").replace(/\s+/g, " ").trim()
-        );
-        if (filaTexto.length > 0) {
-            matrizDatos.push(filaTexto);
+    // Clonar la tabla exacta del DOM para conservar colspan, rowspan, colores y estructura
+    const clonTabla = tablaElemento.cloneNode(true);
+    clonTabla.removeAttribute("id");
+    clonTabla.style.width = "100%";
+    clonTabla.style.borderCollapse = "collapse";
+    clonTabla.style.fontFamily = "Arial, sans-serif";
+    clonTabla.style.fontSize = "11pt";
+
+    // Limpiar flechas de ordenamiento y asegurar estilos explícitos para Excel
+    clonTabla.querySelectorAll("th").forEach(th => {
+        th.innerHTML = th.innerHTML.replace(/[↕▲▼]/g, "").trim();
+        if (!th.style.backgroundColor || th.style.backgroundColor.includes("var(")) {
+            th.style.backgroundColor = "#611232";
         }
+        th.style.color = "#ffffff";
+        th.style.fontWeight = "bold";
+        th.style.border = "1px solid #cccccc";
+        th.style.padding = "6px 8px";
     });
 
+    clonTabla.querySelectorAll("td").forEach(td => {
+        // Reemplazar variables CSS por sus colores reales para Excel
+        if (td.style.color && td.style.color.includes("--color-guinda")) {
+            td.style.color = "#611232";
+        } else if (td.style.color && td.style.color.includes("--color-texto-oscuro")) {
+            td.style.color = "#111827";
+        }
+        td.style.border = "1px solid #d1d5db";
+        td.style.padding = "5px 8px";
+        // Evitar que los nombres largos se corten en Excel
+        td.style.maxWidth = "none";
+        td.style.width = "auto";
+        td.style.whiteSpace = "nowrap";
+    });
+
+    // Asegurar que los nombres dentro de divs recortados salgan completos en Excel
+    clonTabla.querySelectorAll("td div").forEach(div => {
+        div.style.display = "block";
+        div.style.overflow = "visible";
+        div.style.whiteSpace = "nowrap";
+        div.style.fontSize = "10pt";
+        div.style.textDecoration = "none";
+    });
+
+    const hoyTexto = new Date().toLocaleDateString("es-MX");
+    const htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://w3.org">
+        <head>
+            <meta charset="UTF-8">
+            <!--[if gte mso 9]>
+            <xml>
+                <x:ExcelWorkbook>
+                    <x:ExcelWorksheets>
+                        <x:ExcelWorksheet>
+                            <x:Name>Reporte R02</x:Name>
+                            <x:WorksheetOptions>
+                                <x:DisplayGridlines/>
+                            </x:WorksheetOptions>
+                        </x:ExcelWorksheet>
+                    </x:ExcelWorksheets>
+                </x:ExcelWorkbook>
+            </xml>
+            <![endif]-->
+        </head>
+        <body>
+            <table style="border-collapse: collapse; font-family: Arial, sans-serif; margin-bottom: 10px;">
+                <tr>
+                    <td colspan="6" style="font-size: 14pt; font-weight: bold; color: #611232; border: none;">
+                        SERVIDORES DE LA NACIÓN R-02 — ${tituloReporte.toUpperCase()}
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6" style="font-size: 10pt; color: #4b5563; border: none;">
+                        Fecha de emisión: ${hoyTexto}
+                    </td>
+                </tr>
+            </table>
+            ${clonTabla.outerHTML}
+        </body>
+        </html>
+    `;
+
+    const blob = new Blob(["\uFEFF" + htmlExcel], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
     const hoyISO = new Date().toISOString().slice(0, 10);
-    const contenidoCSV = convertirMatrizACSV(matrizDatos);
-    dispararDescargaArchivoCSV(contenidoCSV, `${nombreArchivoBase}_${hoyISO}.csv`);
+
+    link.href = url;
+    link.download = `${nombreArchivoBase}_${hoyISO}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 }
 
 document.getElementById('btnP6DescMunicipios')?.addEventListener('click', () => {
-    exportarTablaP6aCSV(document.getElementById('p6_tablaMunicipios'), 'Captura_AppSN_Municipios');
+    exportarTablaConFormatoP6(
+        document.getElementById('p6_tablaMunicipios'),
+        'Captura en AppSN por Municipio',
+        'Captura_AppSN_Municipios'
+    );
 });
 
 document.getElementById('btnP6DescServidores')?.addEventListener('click', () => {
-    exportarTablaP6aCSV(document.getElementById('p6_tbodyBrigadistas')?.closest('table'), 'Visitas_Por_Servidor');
+    exportarTablaConFormatoP6(
+        document.getElementById('p6_tbodyBrigadistas')?.closest('table'),
+        'Visitas por Servidor',
+        'Visitas_Por_Servidor'
+    );
 });
 
 document.getElementById('btnP6DescSemanal')?.addEventListener('click', () => {
-    exportarTablaP6aCSV(document.getElementById('p6_tbodySemanal')?.closest('table'), 'Visitas_Semana');
+    exportarTablaConFormatoP6(
+        document.getElementById('p6_tbodySemanal')?.closest('table'),
+        'Visitas de la Semana (Lun - Sáb)',
+        'Visitas_Semana'
+    );
 });
 
 document.getElementById('btnP6DescDia')?.addEventListener('click', () => {
-    exportarTablaP6aCSV(document.getElementById('p6_tbodyDia')?.closest('table'), 'Visitas_Del_Dia');
+    exportarTablaConFormatoP6(
+        document.getElementById('p6_tbodyDia')?.closest('table'),
+        'Visitas del Día',
+        'Visitas_Del_Dia'
+    );
 });
+
+document.getElementById('btnP6DescDesglose')?.addEventListener('click', () => {
+    exportarTablaConFormatoP6(
+        document.getElementById('p6_tablaDesgloseSemanal'),
+        'Detalle Diario Semanal por Hoja (Solo Activos)',
+        'Detalle_Diario_Semanal_Activos'
+    );
+});
+
 // ========================================================================
 // BLOQUE 7 (PANTALLA 6): TABLA DETALLE DIARIO SEMANAL (SOLO ACTIVOS)
 // ========================================================================
