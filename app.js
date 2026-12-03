@@ -1783,37 +1783,27 @@ document.getElementById('btnP6DescDia')?.addEventListener('click', () => {
 // BLOQUE 7 (PANTALLA 6): TABLA DETALLE DIARIO SEMANAL (SOLO ACTIVOS)
 // ========================================================================
 
+let listaDesgloseActivosActual = [];
+
 function aplicarFiltroDesgloseSemanalP6() {
     const termino = normalizarCadenaP6(document.getElementById('p6_buscadorDesglose')?.value || "");
 
     // Filtrar ÚNICAMENTE quienes tienen sem_total > 0 y coinciden con la búsqueda
-    const activos = listaEstadisticasGeneralesGlobal
+    listaDesgloseActivosActual = listaEstadisticasGeneralesGlobal
         .filter(item => (item.sem_total || 0) > 0 && normalizarCadenaP6(item.nombre).includes(termino))
         .sort((a, b) => (b.sem_total || 0) - (a.sem_total || 0));
 
-    renderizarTablaDesgloseSemanalP6(activos);
+    renderizarTablaDesgloseSemanalP6(listaDesgloseActivosActual);
 }
 
-function formatearCeldaDiaDesglose(diaObj) {
-    if (!diaObj) return `<span style="color:#9ca3af;">0</span>`;
-    const est = Number(diaObj.est) || 0;
-    const der = Number(diaObj.der) || 0;
-    const act = Number(diaObj.act) || 0;
-    const sumaDia = est + der + act;
+function renderizarCeldaValorSubcol(valor, esInicioDia) {
+    const num = Number(valor) || 0;
+    const bordeIzq = esInicioDia ? "border-left: 2px solid #cbd5e1;" : "border-left: 1px solid #f1f5f9;";
+    const estiloTexto = num > 0
+        ? "font-weight: 800; color: #111827;"
+        : "font-weight: 500; color: #cbd5e1;";
 
-    if (sumaDia === 0) {
-        return `<span style="color:#cbd5e1;">0</span>`;
-    }
-
-    let partes = [];
-    if (est > 0) partes.push(`<span style="color:#611232;">Est:${est}</span>`);
-    if (der > 0) partes.push(`<span style="color:#0369a1;">SS:${der}</span>`);
-    if (act > 0) partes.push(`<span style="color:#b45309;">Act:${act}</span>`);
-
-    return `
-        <div style="font-weight:800; font-size:0.78rem; color:#111827;">${sumaDia}</div>
-        <div style="font-size:0.6rem; line-height:1.15; font-weight:700;">${partes.join('<br>')}</div>
-    `;
+    return `<td style="padding: 0.45rem 0.25rem; text-align: center; font-family: monospace; font-size: 0.76rem; ${bordeIzq} ${estiloTexto}">${num}</td>`;
 }
 
 function renderizarTablaDesgloseSemanalP6(lista) {
@@ -1827,7 +1817,7 @@ function renderizarTablaDesgloseSemanalP6(lista) {
     if (contador) contador.innerText = lista.length;
 
     if (lista.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="padding: 1rem; text-align: center; color: var(--color-texto-mutado);">Ningún brigadista ha reportado visitas en esta semana.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="20" style="padding: 1rem; text-align: center; color: var(--color-texto-mutado);">Ningún brigadista ha reportado visitas en esta semana.</td></tr>`;
         return;
     }
 
@@ -1852,26 +1842,29 @@ function renderizarTablaDesgloseSemanalP6(lista) {
 
         for (let d = 0; d < 6; d++) {
             const infoDia = dias[d] || { est: 0, der: 0, act: 0 };
-            sumasDiarias[d].est += Number(infoDia.est) || 0;
-            sumasDiarias[d].der += Number(infoDia.der) || 0;
-            sumasDiarias[d].act += Number(infoDia.act) || 0;
+            const est = Number(infoDia.est) || 0;
+            const der = Number(infoDia.der) || 0;
+            const act = Number(infoDia.act) || 0;
 
-            celdasDiasHTML += `<td style="padding: 0.4rem 0.25rem; text-align: center; vertical-align: middle; border-left: 1px solid #f1f5f9;">${formatearCeldaDiaDesglose(infoDia)}</td>`;
+            sumasDiarias[d].est += est;
+            sumasDiarias[d].der += der;
+            sumasDiarias[d].act += act;
+
+            celdasDiasHTML += renderizarCeldaValorSubcol(est, true);
+            celdasDiasHTML += renderizarCeldaValorSubcol(der, false);
+            celdasDiasHTML += renderizarCeldaValorSubcol(act, false);
         }
 
         const totalBrig = Number(item.sem_total) || 0;
         granTotalSemana += totalBrig;
 
         tr.innerHTML = `
-            <td style="padding: 0.45rem 0.4rem; text-align: left; font-weight: 700; color: var(--color-guinda); text-decoration: underline; position: sticky; left: 0; background-color: ${bgFila}; z-index: 1; border-right: 1px solid #e5e7eb;">
+            <td style="padding: 0.45rem 0.45rem; text-align: left; font-weight: 700; color: var(--color-guinda); text-decoration: underline; position: sticky; left: 0; background-color: ${bgFila}; z-index: 1; border-right: 2px solid #cbd5e1;">
                 ${item.nombre}
             </td>
             ${celdasDiasHTML}
-            <td style="padding: 0.45rem 0.35rem; text-align: center; font-family: monospace; font-size: 0.82rem; font-weight: 800; color: #059669; background-color: #ecfdf5; border-left: 1px solid #d1fae5;">
-                <div>${totalBrig}</div>
-                <div style="font-size:0.58rem; color:#4b5563; font-family:sans-serif; font-weight:600;">
-                    E:${item.sem_estadisticas} | S:${item.sem_derechohabientes} | A:${item.sem_actualizacion}
-                </div>
+            <td style="padding: 0.45rem 0.4rem; text-align: center; font-family: monospace; font-size: 0.82rem; font-weight: 800; color: #059669; background-color: #ecfdf5; border-left: 2px solid #a7f3d0;">
+                ${totalBrig}
             </td>
         `;
 
@@ -1894,30 +1887,43 @@ function renderizarTablaDesgloseSemanalP6(lista) {
         tbody.appendChild(tr);
     });
 
-    // Renderizar Fila Inferior de Suma Diaria Global
-    let footerDiasHTML = "";
+    // Renderizar Fila Inferior de Suma Diaria Global (desglosada y total por día)
+    let footerSubcolsHTML = "";
+    let footerTotalesDiaHTML = "";
+    const nombresDias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
     for (let d = 0; d < 6; d++) {
         const s = sumasDiarias[d];
-        const totalCol = s.est + s.der + s.act;
-        footerDiasHTML += `
-            <td style="padding: 0.45rem 0.25rem; text-align: center; border-left: 1px solid #fbcfe8;">
-                <div style="font-size: 0.8rem; font-weight: 900;">${totalCol}</div>
-                <div style="font-size: 0.56rem; font-weight: 700; color: #831843;">
-                    E:${s.est} S:${s.der} A:${s.act}
-                </div>
+        const totalDia = s.est + s.der + s.act;
+
+        footerSubcolsHTML += `
+            <td style="padding: 0.4rem 0.25rem; text-align: center; font-family: monospace; font-size: 0.76rem; border-left: 2px solid #f472b6;">${s.est}</td>
+            <td style="padding: 0.4rem 0.25rem; text-align: center; font-family: monospace; font-size: 0.76rem; border-left: 1px solid #fbcfe8;">${s.der}</td>
+            <td style="padding: 0.4rem 0.25rem; text-align: center; font-family: monospace; font-size: 0.76rem; border-left: 1px solid #fbcfe8;">${s.act}</td>
+        `;
+
+        footerTotalesDiaHTML += `
+            <td colspan="3" style="padding: 0.35rem 0.25rem; text-align: center; font-size: 0.72rem; background-color: #fce7f3; border-left: 2px solid #f472b6; border-top: 1px solid #fbcfe8;">
+                Total ${nombresDias[d]}: <strong>${totalDia}</strong>
             </td>
         `;
     }
 
     tfoot.innerHTML = `
         <tr>
-            <td style="padding: 0.5rem 0.4rem; text-align: left; position: sticky; left: 0; background-color: #fdf2f8; z-index: 3; border-right: 1px solid #fbcfe8;">
-                SUMA DIARIA
+            <td style="padding: 0.45rem 0.45rem; text-align: left; position: sticky; left: 0; background-color: #fdf2f8; z-index: 3; border-right: 2px solid #f472b6;">
+                SUMA POR HOJA
             </td>
-            ${footerDiasHTML}
-            <td style="padding: 0.5rem 0.35rem; text-align: center; font-size: 0.88rem; font-weight: 900; background-color: #fce7f3; border-left: 1px solid #fbcfe8;">
+            ${footerSubcolsHTML}
+            <td rowspan="2" style="padding: 0.5rem 0.4rem; text-align: center; font-family: monospace; font-size: 0.9rem; font-weight: 900; background-color: #fce7f3; border-left: 2px solid #f472b6;">
                 ${granTotalSemana}
             </td>
+        </tr>
+        <tr>
+            <td style="padding: 0.4rem 0.45rem; text-align: left; position: sticky; left: 0; background-color: #fce7f3; z-index: 3; border-right: 2px solid #f472b6; border-top: 1px solid #fbcfe8;">
+                SUMA DIARIA
+            </td>
+            ${footerTotalesDiaHTML}
         </tr>
     `;
 }
@@ -1925,5 +1931,45 @@ function renderizarTablaDesgloseSemanalP6(lista) {
 document.getElementById('p6_buscadorDesglose')?.addEventListener('input', aplicarFiltroDesgloseSemanalP6);
 
 document.getElementById('btnP6DescDesglose')?.addEventListener('click', () => {
-    exportarTablaP6aCSV(document.getElementById('p6_tablaDesgloseSemanal'), 'Detalle_Diario_Semanal_Activos');
+    if (!listaDesgloseActivosActual || listaDesgloseActivosActual.length === 0) {
+        alert("ℹ️ No hay registros activos para exportar.");
+        return;
+    }
+
+    const diasEtiquetas = ["Lun", "Mar", "Mie", "Jue", "Vie", "Sab"];
+    const encabezados = ["BRIGADISTA"];
+    diasEtiquetas.forEach(d => {
+        encabezados.push(`${d} - Est`, `${d} - Derech`, `${d} - Act_Datos`);
+    });
+    encabezados.push("Total Semanal");
+
+    const matriz = [encabezados];
+    const sumas = Array(18).fill(0);
+    let granTotal = 0;
+
+    listaDesgloseActivosActual.forEach(item => {
+        const fila = [item.nombre];
+        const dias = item.desglose_dias || [];
+        for (let d = 0; d < 6; d++) {
+            const info = dias[d] || { est: 0, der: 0, act: 0 };
+            const est = Number(info.est) || 0;
+            const der = Number(info.der) || 0;
+            const act = Number(info.act) || 0;
+            fila.push(est, der, act);
+            sumas[d * 3] += est;
+            sumas[d * 3 + 1] += der;
+            sumas[d * 3 + 2] += act;
+        }
+        const tot = Number(item.sem_total) || 0;
+        fila.push(tot);
+        granTotal += tot;
+        matriz.push(fila);
+    });
+
+    matriz.push(["SUMA DIARIA", ...sumas, granTotal]);
+
+    const hoyISO = new Date().toISOString().slice(0, 10);
+    const contenidoCSV = convertirMatrizACSV(matriz);
+    dispararDescargaArchivoCSV(contenidoCSV, `Detalle_Diario_Semanal_Activos_${hoyISO}.csv`);
 });
+
