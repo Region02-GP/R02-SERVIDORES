@@ -1736,6 +1736,19 @@ function actualizarIconosOrdenDiaP6() {
 // BLOQUE 6 (PANTALLA 6): DESCARGA DE TABLAS CON FORMATO VISUAL (EXCEL)
 // ========================================================================
 
+function limpiarEstilosCSSParaExcel(elemento) {
+    if (!elemento || !elemento.getAttribute) return;
+    let estilo = elemento.getAttribute("style") || "";
+    if (estilo) {
+        estilo = estilo
+            .replace(/var\(--color-guinda\)/g, "#611232")
+            .replace(/var\(--color-dorado\)/g, "#d4af37")
+            .replace(/var\(--color-texto-oscuro\)/g, "#111827")
+            .replace(/var\(--color-texto-mutado\)/g, "#4b5563");
+        elemento.setAttribute("style", estilo);
+    }
+}
+
 function exportarTablaConFormatoP6(tablaElemento, tituloReporte, nombreArchivoBase) {
     if (!tablaElemento) {
         alert("⚠️ No se encontró la tabla para descargar.");
@@ -1748,43 +1761,57 @@ function exportarTablaConFormatoP6(tablaElemento, tituloReporte, nombreArchivoBa
         return;
     }
 
-    // Clonar la tabla exacta del DOM para conservar colspan, rowspan, colores y estructura
     const clonTabla = tablaElemento.cloneNode(true);
     clonTabla.removeAttribute("id");
     clonTabla.style.width = "100%";
     clonTabla.style.borderCollapse = "collapse";
     clonTabla.style.fontFamily = "Arial, sans-serif";
-    clonTabla.style.fontSize = "11pt";
+    clonTabla.style.fontSize = "10pt";
 
-    // Limpiar flechas de ordenamiento y asegurar estilos explícitos para Excel
+    // Mover filas de <tfoot> al final de <tbody> para que Excel respete posición y colores
+    const tfoot = clonTabla.querySelector("tfoot");
+    const tbody = clonTabla.querySelector("tbody");
+    if (tfoot && tbody) {
+        limpiarEstilosCSSParaExcel(tfoot);
+        const bgTfoot = tfoot.style.backgroundColor || "#fdf2f8";
+        const colorTfoot = tfoot.style.color || "#611232";
+        tfoot.querySelectorAll("tr").forEach(tr => {
+            limpiarEstilosCSSParaExcel(tr);
+            tr.querySelectorAll("td").forEach(td => {
+                limpiarEstilosCSSParaExcel(td);
+                if (!td.style.backgroundColor) td.style.backgroundColor = bgTfoot;
+                if (!td.style.color) td.style.color = colorTfoot;
+                td.style.fontWeight = "bold";
+            });
+            tbody.appendChild(tr);
+        });
+        tfoot.remove();
+    }
+
+    // Estilizar encabezados
+    clonTabla.querySelectorAll("thead, tr, th").forEach(el => limpiarEstilosCSSParaExcel(el));
     clonTabla.querySelectorAll("th").forEach(th => {
         th.innerHTML = th.innerHTML.replace(/[↕▲▼]/g, "").trim();
-        if (!th.style.backgroundColor || th.style.backgroundColor.includes("var(")) {
-            th.style.backgroundColor = "#611232";
-        }
+        if (!th.style.backgroundColor) th.style.backgroundColor = "#611232";
         th.style.color = "#ffffff";
         th.style.fontWeight = "bold";
         th.style.border = "1px solid #cccccc";
         th.style.padding = "6px 8px";
     });
 
+    // Estilizar celdas de datos
     clonTabla.querySelectorAll("td").forEach(td => {
-        // Reemplazar variables CSS por sus colores reales para Excel
-        if (td.style.color && td.style.color.includes("--color-guinda")) {
-            td.style.color = "#611232";
-        } else if (td.style.color && td.style.color.includes("--color-texto-oscuro")) {
-            td.style.color = "#111827";
-        }
+        limpiarEstilosCSSParaExcel(td);
         td.style.border = "1px solid #d1d5db";
         td.style.padding = "5px 8px";
-        // Evitar que los nombres largos se corten en Excel
         td.style.maxWidth = "none";
         td.style.width = "auto";
         td.style.whiteSpace = "nowrap";
     });
 
-    // Asegurar que los nombres dentro de divs recortados salgan completos en Excel
+    // Expandir nombres completos (quitar recorte de 2 líneas)
     clonTabla.querySelectorAll("td div").forEach(div => {
+        limpiarEstilosCSSParaExcel(div);
         div.style.display = "block";
         div.style.overflow = "visible";
         div.style.whiteSpace = "nowrap";
@@ -1817,12 +1844,12 @@ function exportarTablaConFormatoP6(tablaElemento, tituloReporte, nombreArchivoBa
         <body>
             <table style="border-collapse: collapse; font-family: Arial, sans-serif; margin-bottom: 10px;">
                 <tr>
-                    <td colspan="6" style="font-size: 14pt; font-weight: bold; color: #611232; border: none;">
+                    <td colspan="8" style="font-size: 13pt; font-weight: bold; color: #611232; border: none;">
                         SERVIDORES DE LA NACIÓN R-02 — ${tituloReporte.toUpperCase()}
                     </td>
                 </tr>
                 <tr>
-                    <td colspan="6" style="font-size: 10pt; color: #4b5563; border: none;">
+                    <td colspan="8" style="font-size: 10pt; color: #4b5563; border: none;">
                         Fecha de emisión: ${hoyTexto}
                     </td>
                 </tr>
@@ -1845,7 +1872,16 @@ function exportarTablaConFormatoP6(tablaElemento, tituloReporte, nombreArchivoBa
     URL.revokeObjectURL(url);
 }
 
-document.getElementById('btnP6DescMunicipios')?.addEventListener('click', () => {
+// Reemplazar nodos de botones para limpiar cualquier evento CSV previo
+function asignarEventoDescargaP6(idBoton, callback) {
+    const btn = document.getElementById(idBoton);
+    if (!btn) return;
+    const clonBtn = btn.cloneNode(true);
+    btn.parentNode.replaceChild(clonBtn, btn);
+    clonBtn.addEventListener('click', callback);
+}
+
+asignarEventoDescargaP6('btnP6DescMunicipios', () => {
     exportarTablaConFormatoP6(
         document.getElementById('p6_tablaMunicipios'),
         'Captura en AppSN por Municipio',
@@ -1853,7 +1889,7 @@ document.getElementById('btnP6DescMunicipios')?.addEventListener('click', () => 
     );
 });
 
-document.getElementById('btnP6DescServidores')?.addEventListener('click', () => {
+asignarEventoDescargaP6('btnP6DescServidores', () => {
     exportarTablaConFormatoP6(
         document.getElementById('p6_tbodyBrigadistas')?.closest('table'),
         'Visitas por Servidor',
@@ -1861,7 +1897,7 @@ document.getElementById('btnP6DescServidores')?.addEventListener('click', () => 
     );
 });
 
-document.getElementById('btnP6DescSemanal')?.addEventListener('click', () => {
+asignarEventoDescargaP6('btnP6DescSemanal', () => {
     exportarTablaConFormatoP6(
         document.getElementById('p6_tbodySemanal')?.closest('table'),
         'Visitas de la Semana (Lun - Sáb)',
@@ -1869,7 +1905,7 @@ document.getElementById('btnP6DescSemanal')?.addEventListener('click', () => {
     );
 });
 
-document.getElementById('btnP6DescDia')?.addEventListener('click', () => {
+asignarEventoDescargaP6('btnP6DescDia', () => {
     exportarTablaConFormatoP6(
         document.getElementById('p6_tbodyDia')?.closest('table'),
         'Visitas del Día',
@@ -1877,13 +1913,14 @@ document.getElementById('btnP6DescDia')?.addEventListener('click', () => {
     );
 });
 
-document.getElementById('btnP6DescDesglose')?.addEventListener('click', () => {
+asignarEventoDescargaP6('btnP6DescDesglose', () => {
     exportarTablaConFormatoP6(
         document.getElementById('p6_tablaDesgloseSemanal'),
         'Detalle Diario Semanal por Hoja (Solo Activos)',
         'Detalle_Diario_Semanal_Activos'
     );
 });
+
 
 // ========================================================================
 // BLOQUE 7 (PANTALLA 6): TABLA DETALLE DIARIO SEMANAL (SOLO ACTIVOS)
@@ -2039,47 +2076,4 @@ function renderizarTablaDesgloseSemanalP6(lista) {
 }
 
 document.getElementById('p6_buscadorDesglose')?.addEventListener('input', aplicarFiltroDesgloseSemanalP6);
-
-document.getElementById('btnP6DescDesglose')?.addEventListener('click', () => {
-    if (!listaDesgloseActivosActual || listaDesgloseActivosActual.length === 0) {
-        alert("ℹ️ No hay registros activos para exportar.");
-        return;
-    }
-
-    const diasEtiquetas = ["Lun", "Mar", "Mie", "Jue", "Vie", "Sab"];
-    const encabezados = ["BRIGADISTA"];
-    diasEtiquetas.forEach(d => {
-        encabezados.push(`${d} - Est`, `${d} - Derech`, `${d} - Act_Datos`);
-    });
-    encabezados.push("Total Semanal");
-
-    const matriz = [encabezados];
-    const sumas = Array(18).fill(0);
-    let granTotal = 0;
-
-    listaDesgloseActivosActual.forEach(item => {
-        const fila = [item.nombre];
-        const dias = item.desglose_dias || [];
-        for (let d = 0; d < 6; d++) {
-            const info = dias[d] || { est: 0, der: 0, act: 0 };
-            const est = Number(info.est) || 0;
-            const der = Number(info.der) || 0;
-            const act = Number(info.act) || 0;
-            fila.push(est, der, act);
-            sumas[d * 3] += est;
-            sumas[d * 3 + 1] += der;
-            sumas[d * 3 + 2] += act;
-        }
-        const tot = Number(item.sem_total) || 0;
-        fila.push(tot);
-        granTotal += tot;
-        matriz.push(fila);
-    });
-
-    matriz.push(["SUMA DIARIA", ...sumas, granTotal]);
-
-    const hoyISO = new Date().toISOString().slice(0, 10);
-    const contenidoCSV = convertirMatrizACSV(matriz);
-    dispararDescargaArchivoCSV(contenidoCSV, `Detalle_Diario_Semanal_Activos_${hoyISO}.csv`);
-});
 
