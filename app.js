@@ -1858,15 +1858,18 @@ function renderizarTablaDesgloseSemanalP6(lista) {
         const totalBrig = Number(item.sem_total) || 0;
         granTotalSemana += totalBrig;
 
-        tr.innerHTML = `
-            <td style="padding: 0.45rem 0.45rem; text-align: left; font-weight: 700; color: var(--color-guinda); text-decoration: underline; position: sticky; left: 0; background-color: ${bgFila}; z-index: 1; border-right: 2px solid #cbd5e1;">
-                ${item.nombre}
+                tr.innerHTML = `
+            <td title="${item.nombre}" style="padding: 0.35rem 0.3rem; text-align: left; font-weight: 700; color: var(--color-guinda); position: sticky; left: 0; background-color: ${bgFila}; z-index: 1; width: 110px; min-width: 110px; max-width: 110px; border-right: 2px solid #cbd5e1;">
+                <div style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; white-space: normal; line-height: 1.15; font-size: 0.62rem; text-decoration: underline;">
+                    ${item.nombre}
+                </div>
             </td>
             ${celdasDiasHTML}
-            <td style="padding: 0.45rem 0.4rem; text-align: center; font-family: monospace; font-size: 0.82rem; font-weight: 800; color: #059669; background-color: #ecfdf5; border-left: 2px solid #a7f3d0;">
+            <td style="padding: 0.4rem 0.3rem; text-align: center; font-family: monospace; font-size: 0.8rem; font-weight: 800; color: #059669; background-color: #ecfdf5; border-left: 2px solid #a7f3d0;">
                 ${totalBrig}
             </td>
         `;
+
 
         tr.addEventListener('click', () => {
             pantallaOrigenSuperusuario = 6;
@@ -1909,23 +1912,24 @@ function renderizarTablaDesgloseSemanalP6(lista) {
         `;
     }
 
-    tfoot.innerHTML = `
+       tfoot.innerHTML = `
         <tr>
-            <td style="padding: 0.45rem 0.45rem; text-align: left; position: sticky; left: 0; background-color: #fdf2f8; z-index: 3; border-right: 2px solid #f472b6;">
-                SUMA POR HOJA
+            <td style="padding: 0.4rem 0.3rem; text-align: left; position: sticky; left: 0; background-color: #fdf2f8; z-index: 3; width: 110px; min-width: 110px; max-width: 110px; font-size: 0.62rem; border-right: 2px solid #f472b6;">
+                SUMA HOJA
             </td>
             ${footerSubcolsHTML}
-            <td rowspan="2" style="padding: 0.5rem 0.4rem; text-align: center; font-family: monospace; font-size: 0.9rem; font-weight: 900; background-color: #fce7f3; border-left: 2px solid #f472b6;">
+            <td rowspan="2" style="padding: 0.45rem 0.3rem; text-align: center; font-family: monospace; font-size: 0.88rem; font-weight: 900; background-color: #fce7f3; border-left: 2px solid #f472b6;">
                 ${granTotalSemana}
             </td>
         </tr>
         <tr>
-            <td style="padding: 0.4rem 0.45rem; text-align: left; position: sticky; left: 0; background-color: #fce7f3; z-index: 3; border-right: 2px solid #f472b6; border-top: 1px solid #fbcfe8;">
-                SUMA DIARIA
+            <td style="padding: 0.35rem 0.3rem; text-align: left; position: sticky; left: 0; background-color: #fce7f3; z-index: 3; width: 110px; min-width: 110px; max-width: 110px; font-size: 0.62rem; border-right: 2px solid #f472b6; border-top: 1px solid #fbcfe8;">
+                SUMA DÍA
             </td>
             ${footerTotalesDiaHTML}
         </tr>
     `;
+
 }
 
 document.getElementById('p6_buscadorDesglose')?.addEventListener('input', aplicarFiltroDesgloseSemanalP6);
