@@ -450,7 +450,7 @@
                 </table>
             </div>
         </div>
-                <!-- BLOQUE 3B: REPORTE SEMANAL DETALLADO POR DÍA Y HOJA (SOLO ACTIVOS) -->
+                       <!-- BLOQUE 3B: REPORTE SEMANAL DETALLADO POR DÍA Y HOJA (SOLO ACTIVOS) -->
         <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 0.85rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 0.6rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--color-dorado); padding-bottom: 4px; flex-wrap: wrap; gap: 4px;">
                 <p style="margin: 0; font-size: 0.75rem; font-weight: 800; color: var(--color-guinda); text-transform: uppercase; letter-spacing: 0.04em;">
@@ -461,29 +461,53 @@
                 </span>
             </div>
 
-            <!-- Leyenda de hojas -->
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.65rem; font-weight: 700; background-color: #f8fafc; padding: 0.4rem 0.6rem; border-radius: 0.4rem; border: 1px solid #e2e8f0;">
-                <span style="color: #611232;">■ Est: Estadísticas</span>
-                <span style="color: #0369a1;">■ SS: Derechohabientes</span>
-                <span style="color: #b45309;">■ Act: Actualización_Datos</span>
-            </div>
-
             <!-- Buscador rápido -->
             <input type="text" id="p6_buscadorDesglose" class="campo-input" placeholder="🔍 Filtrar brigadista activo..." style="margin-top: 0; padding: 0.6rem 0.75rem; font-size: 0.85rem;">
 
-            <!-- Tabla scrolleable horizontal y vertical con fila de suma diaria -->
-            <div style="overflow-x: auto; max-height: 22rem; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 0.4rem;">
-                <table id="p6_tablaDesgloseSemanal" style="width: 100%; border-collapse: collapse; font-size: 0.7rem; min-width: 620px;">
+            <!-- Tabla scrolleable con encabezado doble (Día -> Est | Derech | Act_Datos) -->
+            <div style="overflow-x: auto; max-height: 24rem; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 0.4rem;">
+                <table id="p6_tablaDesgloseSemanal" style="width: 100%; border-collapse: collapse; font-size: 0.7rem; min-width: 1080px;">
                     <thead style="background-color: var(--color-guinda); color: #ffffff; position: sticky; top: 0; z-index: 3;">
+                        <!-- Fila 1: Días de la semana -->
                         <tr>
-                            <th style="padding: 0.5rem 0.4rem; text-align: left; position: sticky; left: 0; background-color: var(--color-guinda); z-index: 4; min-width: 135px;">Brigadista</th>
-                            <th style="padding: 0.5rem 0.3rem; text-align: center;">Lun</th>
-                            <th style="padding: 0.5rem 0.3rem; text-align: center;">Mar</th>
-                            <th style="padding: 0.5rem 0.3rem; text-align: center;">Mié</th>
-                            <th style="padding: 0.5rem 0.3rem; text-align: center;">Jue</th>
-                            <th style="padding: 0.5rem 0.3rem; text-align: center;">Vie</th>
-                            <th style="padding: 0.5rem 0.3rem; text-align: center;">Sáb</th>
-                            <th style="padding: 0.5rem 0.35rem; text-align: center; background-color: #4a0d26;">Total</th>
+                            <th rowspan="2" style="padding: 0.5rem 0.45rem; text-align: left; position: sticky; left: 0; background-color: var(--color-guinda); z-index: 4; min-width: 155px; border-right: 2px solid rgba(255,255,255,0.25);">
+                                BRIGADISTA
+                            </th>
+                            <th colspan="3" style="padding: 0.4rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.2);">Lunes</th>
+                            <th colspan="3" style="padding: 0.4rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.2);">Martes</th>
+                            <th colspan="3" style="padding: 0.4rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.2);">Miércoles</th>
+                            <th colspan="3" style="padding: 0.4rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.2);">Jueves</th>
+                            <th colspan="3" style="padding: 0.4rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.2);">Viernes</th>
+                            <th colspan="3" style="padding: 0.4rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.2);">Sábado</th>
+                            <th rowspan="2" style="padding: 0.5rem 0.4rem; text-align: center; background-color: #4a0d26; border-left: 2px solid rgba(255,255,255,0.25); min-width: 55px;">
+                                Total
+                            </th>
+                        </tr>
+                        <!-- Fila 2: Subcolumnas por hoja -->
+                        <tr style="background-color: #78173e; font-size: 0.64rem;">
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25);">Est</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Derech</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Act_Datos</th>
+
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25);">Est</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Derech</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Act_Datos</th>
+
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25);">Est</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Derech</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Act_Datos</th>
+
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25);">Est</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Derech</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Act_Datos</th>
+
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25);">Est</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Derech</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Act_Datos</th>
+
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 2px solid rgba(255,255,255,0.25);">Est</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Derech</th>
+                            <th style="padding: 0.35rem 0.25rem; text-align: center; border-left: 1px solid rgba(255,255,255,0.15);">Act_Datos</th>
                         </tr>
                     </thead>
                     <tbody id="p6_tbodyDesglose">
@@ -495,6 +519,7 @@
                 </table>
             </div>
         </div>
+
 
              <!-- BLOQUE 4: TABLA DE VISITAS DEL DÍA -->
         <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 0.85rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 0.6rem;">
