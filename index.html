@@ -293,14 +293,30 @@
             </div>
             
         </div>
-        <!-- 📆 SECCIÓN 3: VISITAS DEL DÍA -->
-        <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #059669; border-radius: 0.75rem; padding: 1rem 1.2rem; box-sizing: border-box; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <p style="margin: 0; font-size: 0.8rem; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.03em;">📆 Visitas del Día</p>
-                <p style="margin: 2px 0 0 0; font-size: 0.65rem; color: var(--color-texto-mutado); font-weight: 500;">(Registros capturados hoy)</p>
+                <!-- 📆 SECCIÓN 3: DESGLOSE DE VISITAS DEL DÍA -->
+        <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #059669; border-radius: 0.75rem; padding: 1.1rem 1.2rem; box-sizing: border-box; display: flex; flex-direction: column; gap: 0.65rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #a7f3d0; padding-bottom: 6px;">
+                <span style="font-size: 0.78rem; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.04em;">📆 Visitas del Día (Hoy)</span>
+                <span id="p4_visitasHoy" style="font-size: 1.25rem; font-family: monospace; font-weight: 800; color: #059669;">0</span>
             </div>
-            <div id="p4_visitasHoy" style="font-size: 2rem; font-weight: 800; color: #059669; font-family: monospace;">0</div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.82rem; font-weight: 600; color: var(--color-texto-oscuro);">Visitas VCXC (Etapa 2):</span>
+                <span id="p4_hoyEstadisticas" style="font-size: 0.95rem; font-family: monospace; font-weight: 700; color: var(--color-texto-oscuro);">0</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.82rem; font-weight: 600; color: var(--color-texto-oscuro);">Visitas SS:</span>
+                <span id="p4_hoyDerechohabientes" style="font-size: 0.95rem; font-family: monospace; font-weight: 700; color: var(--color-texto-oscuro);">0</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.82rem; font-weight: 600; color: var(--color-texto-oscuro);">Actualización de Datos:</span>
+                <span id="p4_hoyActualizacion" style="font-size: 0.95rem; font-family: monospace; font-weight: 700; color: var(--color-texto-oscuro);">0</span>
+            </div>
         </div>
+
+
 
        
     </div>
