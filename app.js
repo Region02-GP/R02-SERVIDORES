@@ -784,10 +784,10 @@ document.getElementById('btnAceptarFirma').addEventListener('click', () => {
 // BLOQUE EXTRA: MÓDULO DE CONSULTA ESTADÍSTICA REAL (VCXC)
 // ========================================================================
 // BUSCA EL INICIO DE TU MÓDULO ESTADÍSTICO EN app.js Y PEGA TU NUEVA URL:
-const SCRIPT_ESTADISTICAS_PROPIO = "https://script.google.com/macros/s/AKfycbyhdL9_ad-XxDmpTNFr7lgv-AZUlh0DMy9Fj0uM_WTenrh48a48FY5g70oMUvzIzn30Lg/exec";
+const SCRIPT_ESTADISTICAS_PROPIO = "https://script.google.com/macros/s/AKfycbzpMGQwMcPZ24RLDwZHXulpJcAxWCT41ub4sLGwrXcs5lDyixgGnkddif0jI5PXsTCA5g/exec";
 
 // 📊 NUEVA CONSTANTE: URL de la Web App del libro exclusivo de "Estadísticas" (Pestaña Etapa1)
-const SCRIPT_ETAPA1_URL = "https://script.google.com/macros/s/AKfycbyhdL9_ad-XxDmpTNFr7lgv-AZUlh0DMy9Fj0uM_WTenrh48a48FY5g70oMUvzIzn30Lg/exec";
+const SCRIPT_ETAPA1_URL = "https://script.google.com/macros/s/AKfycbzpMGQwMcPZ24RLDwZHXulpJcAxWCT41ub4sLGwrXcs5lDyixgGnkddif0jI5PXsTCA5g/exec";
 
 // BUSCA ESTAS LÍNEAS E INYECTA EL ID DE TU HOJA NUEVA PROPIA:
 const GOOGLE_SHEET_ID_PROPIA = "1jkrUSWSOOawoOHz8L9-3A1AH7V0jdmdABEkSYM-GGqM";
