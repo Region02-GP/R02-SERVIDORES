@@ -784,10 +784,10 @@ document.getElementById('btnAceptarFirma').addEventListener('click', () => {
 // BLOQUE EXTRA: MÓDULO DE CONSULTA ESTADÍSTICA REAL (VCXC)
 // ========================================================================
 // BUSCA EL INICIO DE TU MÓDULO ESTADÍSTICO EN app.js Y PEGA TU NUEVA URL:
-const SCRIPT_ESTADISTICAS_PROPIO = "https://script.google.com/macros/s/AKfycbxT6KqLuwCot3HdLCqGWv3y-lhJn_2qWrDGePKKrYmfRMhg2s1PJxdGRUIqKKY3rMJ7xg/exec";
+const SCRIPT_ESTADISTICAS_PROPIO = "https://script.google.com/macros/s/AKfycbxRVlLDCuu_0IQjQ4JP2Ognq2UPm8Tik_D-xXdJ10GEG8U5UHt_3Y4uz8BEeVj_CdtQQQ/exec";
 
 // 📊 NUEVA CONSTANTE: URL de la Web App del libro exclusivo de "Estadísticas" (Pestaña Etapa1)
-const SCRIPT_ETAPA1_URL = "https://script.google.com/macros/s/AKfycbxT6KqLuwCot3HdLCqGWv3y-lhJn_2qWrDGePKKrYmfRMhg2s1PJxdGRUIqKKY3rMJ7xg/exec";
+const SCRIPT_ETAPA1_URL = "https://script.google.com/macros/s/AKfycbxRVlLDCuu_0IQjQ4JP2Ognq2UPm8Tik_D-xXdJ10GEG8U5UHt_3Y4uz8BEeVj_CdtQQQ/exec";
 
 // BUSCA ESTAS LÍNEAS E INYECTA EL ID DE TU HOJA NUEVA PROPIA:
 const GOOGLE_SHEET_ID_PROPIA = "1jkrUSWSOOawoOHz8L9-3A1AH7V0jdmdABEkSYM-GGqM";
@@ -871,7 +871,7 @@ async function cargarEstadisticasDirectas() {
             document.getElementById('p4_totalActualizacion').innerText = vActualiz;
         }
         
-        // Inyectar cálculos dinámicos acumulados
+               // Inyectar cálculos dinámicos acumulados
         if (document.getElementById('p4_sumaTotalCampo')) {
             document.getElementById('p4_sumaTotalCampo').innerText = sumaTotalCampo;
         }
@@ -881,6 +881,11 @@ async function cargarEstadisticasDirectas() {
         if (document.getElementById('p4_restaDiferencia')) {
             document.getElementById('p4_restaDiferencia').innerText = restaDiferencia;
         }
+        // 👇 AGREGAR ESTAS 3 LÍNEAS:
+        if (document.getElementById('p4_visitasHoy')) {
+            document.getElementById('p4_visitasHoy').innerText = Number(datosJSON.visitas_hoy) || 0;
+        }
+
 
         // Renderizado del pie de resumen (si el contenedor existe)
         const contenedor = document.getElementById('contenedorMunicipios');
