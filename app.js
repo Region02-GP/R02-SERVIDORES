@@ -784,10 +784,10 @@ document.getElementById('btnAceptarFirma').addEventListener('click', () => {
 // BLOQUE EXTRA: MÓDULO DE CONSULTA ESTADÍSTICA REAL (VCXC)
 // ========================================================================
 // BUSCA EL INICIO DE TU MÓDULO ESTADÍSTICO EN app.js Y PEGA TU NUEVA URL:
-const SCRIPT_ESTADISTICAS_PROPIO = "https://script.google.com/macros/s/AKfycbxRVlLDCuu_0IQjQ4JP2Ognq2UPm8Tik_D-xXdJ10GEG8U5UHt_3Y4uz8BEeVj_CdtQQQ/exec";
+const SCRIPT_ESTADISTICAS_PROPIO = "https://script.google.com/macros/s/AKfycbxV4CTQepygkOEqhv6d74oponWThosOYxL2aIlObc7vh7nmoGjte1ZWoOIUBMMt-8SVPg/exec";
 
 // 📊 NUEVA CONSTANTE: URL de la Web App del libro exclusivo de "Estadísticas" (Pestaña Etapa1)
-const SCRIPT_ETAPA1_URL = "https://script.google.com/macros/s/AKfycbxRVlLDCuu_0IQjQ4JP2Ognq2UPm8Tik_D-xXdJ10GEG8U5UHt_3Y4uz8BEeVj_CdtQQQ/exec";
+const SCRIPT_ETAPA1_URL = "https://script.google.com/macros/s/AKfycbxV4CTQepygkOEqhv6d74oponWThosOYxL2aIlObc7vh7nmoGjte1ZWoOIUBMMt-8SVPg/exec";
 
 // BUSCA ESTAS LÍNEAS E INYECTA EL ID DE TU HOJA NUEVA PROPIA:
 const GOOGLE_SHEET_ID_PROPIA = "1jkrUSWSOOawoOHz8L9-3A1AH7V0jdmdABEkSYM-GGqM";
@@ -881,10 +881,21 @@ async function cargarEstadisticasDirectas() {
         if (document.getElementById('p4_restaDiferencia')) {
             document.getElementById('p4_restaDiferencia').innerText = restaDiferencia;
         }
-        // 👇 AGREGAR ESTAS 3 LÍNEAS:
+               // Inyectar métricas del día (Total y desglose)
+        if (document.getElementById('p4_hoyEstadisticas')) {
+            document.getElementById('p4_hoyEstadisticas').innerText = Number(datosJSON.hoy_estadisticas) || 0;
+        }
+        if (document.getElementById('p4_hoyDerechohabientes')) {
+            document.getElementById('p4_hoyDerechohabientes').innerText = Number(datosJSON.hoy_derechohabientes) || 0;
+        }
+        if (document.getElementById('p4_hoyActualizacion')) {
+            document.getElementById('p4_hoyActualizacion').innerText = Number(datosJSON.hoy_actualizacion) || 0;
+        }
         if (document.getElementById('p4_visitasHoy')) {
             document.getElementById('p4_visitasHoy').innerText = Number(datosJSON.visitas_hoy) || 0;
         }
+
+
 
 
         // Renderizado del pie de resumen (si el contenedor existe)
