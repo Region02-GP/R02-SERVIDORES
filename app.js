@@ -3,7 +3,7 @@
 // ========================================================
 
 // Reemplaza esta URL con tu enlace generado al hacer Deploy en Google
-const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxDyojS4m-MXEbM8fRfdNL1z-iyCKkHA1t2bcoBzMg5vCo7CWnWtKld047n8CQd55Apkw/exec";
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwXTfMStmyFURnhjkjUs_AmvG7AQrXj5yJ1KSh7qWWyqNBYhfY6NJwvgEhhVG-b7Ys4zw/exec";
 
 // Añade esta variable global arriba en tu app.js junto a las demás variables globales:
 let nombreGlobalSesion = ""; 
